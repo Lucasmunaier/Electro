@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SILOMS PRO</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+        
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: #0d1117; /* GitHub Dark Dimmed background */
+            color: #c9d1d9;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+        }
+
+        /* Custom Scrollbar - Professional & Minimalist */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #30363d;
+            border-radius: 4px;
+            border: 2px solid #0d1117; /* Creates padding around thumb */
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #8b949e;
+        }
+
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Navigation items */
+        .nav-item {
+            color: #8b949e;
+            transition: all 0.2s ease;
+        }
+        .nav-item:hover {
+            color: #c9d1d9;
+            background-color: rgba(177, 186, 196, 0.12);
+        }
+        .nav-item.active {
+            color: #58a6ff;
+            background-color: rgba(56, 139, 253, 0.1);
+            font-weight: 500;
+        }
+
+        /* View Sections */
+        .view-section {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .view-section.active {
+            display: block;
+            opacity: 1;
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Tabs */
+        .tab-btn.active {
+            background-color: #1f2428;
+            color: #c9d1d9;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+        }
+
+        /* Table rows hover */
+        .table-row-hover:hover {
+            background-color: rgba(177, 186, 196, 0.04);
+        }
+
+        /* Logs colors */
+        .log-time { color: #8b949e; }
+        .log-info { color: #58a6ff; }
+        .log-success { color: #3fb950; }
+        .log-error { color: #f85149; }
+        .log-warning { color: #d29922; }
+
+    </style>
+</head>
+<body class="flex h-screen w-full antialiased selection:bg-blue-500/30">
+
+    <!-- SIDEBAR MINIMALISTA -->
+    <aside class="w-16 md:w-64 flex flex-col bg-[#010409] border-r border-[#30363d] transition-all duration-300 z-20">
+        <!-- Logo -->
+        <div class="h-16 flex items-center justify-center md:justify-start md:px-6 border-b border-[#30363d]">
+            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-600 to-blue-800 flex items-center justify-center shadow-lg shadow-blue-900/20">
+                <i class="fas fa-layer-group text-white text-sm"></i>
+            </div>
+            <span class="ml-3 font-semibold text-white tracking-wide hidden md:block">SILOMS PRO</span>
+        </div>
+        
+        <!-- Navegação -->
+        <nav class="flex-1 py-6 flex flex-col gap-2 px-3">
+            <button class="nav-item active flex items-center p-3 rounded-xl w-full" onclick="switchView('dashboard')">
+                <i class="fas fa-cube w-5 flex justify-center text-lg"></i>
+                <span class="ml-3 text-sm hidden md:block">Dashboard</span>
+            </button>
+            <button class="nav-item flex items-center p-3 rounded-xl w-full" onclick="switchView('notas')">
+                <i class="fas fa-file-invoice w-5 flex justify-center text-lg"></i>
+                <span class="ml-3 text-sm hidden md:block">Notas Fiscais</span>
+            </button>
+            <button class="nav-item flex items-center p-3 rounded-xl w-full" onclick="switchView('config')">
+                <i class="fas fa-sliders-h w-5 flex justify-center text-lg"></i>
+                <span class="ml-3 text-sm hidden md:block">Configurações</span>
+            </button>
+        </nav>
+
+        <!-- Usuário -->
+        <div class="p-4 border-t border-[#30363d] flex items-center justify-center md:justify-start hover:bg-[#161b22] cursor-pointer transition-colors">
+            <div class="w-8 h-8 rounded-full bg-[#1f2428] border border-[#30363d] flex items-center justify-center text-xs font-bold text-[#8b949e]">
+                3S
+            </div>
+            <div class="ml-3 hidden md:block overflow-hidden">
+                <p class="text-xs font-medium text-white truncate">Sgt Munaier</p>
+                <p class="text-[10px] text-[#8b949e] truncate">PAMA-LS / DCIN</p>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ÁREA PRINCIPAL -->
+    <main class="flex-1 flex flex-col min-w-0 bg-[#0d1117]">
+        
+        <!-- HEADER DA PÁGINA -->
+        <header class="h-16 flex items-center justify-between px-8 border-b border-[#30363d] bg-[#0d1117]/80 backdrop-blur-md z-10 sticky top-0">
+            <h2 id="page-title" class="text-lg font-medium text-white tracking-tight">Dashboard</h2>
+            
+            <div class="flex items-center gap-4">
+                <!-- Botão Principal (Sincronizar) -->
+                <button onclick="startAutoDownload()" class="bg-[#238636] hover:bg-[#2ea043] text-white px-5 py-1.5 rounded-md text-xs font-semibold transition-colors shadow-sm border border-[rgba(240,246,252,0.1)] flex items-center gap-2">
+                    <i class="fas fa-sync-alt"></i> 
+                    <span>Sincronizar SILOMS</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- CONTAINER DE ROLAGEM GERAL -->
+        <div class="flex-1 overflow-y-auto custom-scrollbar p-8">
+            
+            <!-- VIEW: DASHBOARD -->
+            <div id="view-dashboard" class="view-section active max-w-6xl mx-auto space-y-6">
+                
+                <!-- Cards de Estatísticas -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-[#010409] border border-[#30363d] rounded-xl p-5 hover:border-[#8b949e] transition-colors">
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="text-xs font-medium text-[#8b949e]">Pendentes no SILOMS</span>
+                            <i class="fas fa-clock text-[#8b949e]"></i>
+                        </div>
+                        <h3 class="text-3xl font-light text-white" id="dash-pendentes">0</h3>
+                    </div>
+                    
+                    <div class="bg-[#010409] border border-[#30363d] rounded-xl p-5 hover:border-[#8b949e] transition-colors relative overflow-hidden">
+                        <div class="absolute left-0 top-0 bottom-0 w-1 bg-[#3fb950]"></div>
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="text-xs font-medium text-[#8b949e]">Notas Baixadas</span>
+                            <i class="fas fa-download text-[#3fb950]"></i>
+                        </div>
+                        <h3 class="text-3xl font-light text-white" id="dash-baixadas">0</h3>
+                    </div>
+
+                    <div class="bg-[#010409] border border-[#30363d] rounded-xl p-5 hover:border-[#8b949e] transition-colors relative overflow-hidden">
+                        <div class="absolute left-0 top-0 bottom-0 w-1 bg-[#58a6ff]"></div>
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="text-xs font-medium text-[#8b949e]">Total Conferidas</span>
+                            <i class="fas fa-check-double text-[#58a6ff]"></i>
+                        </div>
+                        <h3 class="text-3xl font-light text-white" id="dash-conferidas">0</h3>
+                    </div>
+                </div>
+
+                <!-- Terminal do Robô Integrado -->
+                <div class="bg-[#010409] border border-[#30363d] rounded-xl overflow-hidden flex flex-col h-[400px]">
+                    <div class="flex items-center justify-between px-4 py-2 border-b border-[#30363d] bg-[#161b22]">
+                        <span class="text-xs font-medium text-[#8b949e] flex items-center gap-2">
+                            <i class="fas fa-terminal"></i> Terminal de Automação Sniper
+                        </span>
+                        <button onclick="clearConsole()" class="text-[10px] text-[#58a6ff] hover:text-white transition-colors">Limpar</button>
+                    </div>
+                    
+                    <!-- Área de Logs com Scroll -->
+                    <div id="console-output" class="flex-1 p-4 font-mono text-[11px] leading-relaxed overflow-y-auto custom-scrollbar text-[#c9d1d9]">
+                        <div class="text-[#8b949e] italic pb-1">~ SILOMS Engine Ready. Aguardando instruções.</div>
+                    </div>
+                    
+                    <!-- Barra de Progresso Minimalista -->
+                    <div class="h-1 w-full bg-[#161b22]">
+                        <div id="progress-bar" class="h-full bg-[#3fb950] w-0 transition-all duration-300"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: NOTAS FISCAIS -->
+            <div id="view-notas" class="view-section max-w-6xl mx-auto space-y-6">
+                
+                <div class="flex justify-between items-end">
+                    <!-- Segmented Control para Abas -->
+                    <div class="flex p-1 bg-[#010409] border border-[#30363d] rounded-lg w-max">
+                        <button class="tab-btn active px-4 py-1.5 rounded-md text-xs font-medium text-[#8b949e] transition-colors" onclick="filterNotes('pendente', this)">Pendentes</button>
+                        <button class="tab-btn px-4 py-1.5 rounded-md text-xs font-medium text-[#8b949e] hover:text-[#c9d1d9] transition-colors" onclick="filterNotes('conferida', this)">Conferidas</button>
+                        <button class="tab-btn px-4 py-1.5 rounded-md text-xs font-medium text-[#8b949e] hover:text-[#c9d1d9] transition-colors" onclick="filterNotes('retornada', this)">Retornadas</button>
+                    </div>
+
+                    <!-- Busca -->
+                    <div class="relative">
+                        <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-[#8b949e] text-xs"></i>
+                        <input type="text" placeholder="Buscar notas..." class="bg-[#010409] border border-[#30363d] rounded-md pl-8 pr-3 py-1.5 text-xs text-white focus:outline-none focus:border-[#58a6ff] transition-colors w-64 placeholder-[#484f58]">
+                    </div>
+                </div>
+
+                <!-- Tabela Clean -->
+                <div class="bg-[#010409] border border-[#30363d] rounded-xl overflow-hidden">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-[#30363d] bg-[#161b22]">
+                                <th class="py-3 px-6 text-[10px] font-medium text-[#8b949e] uppercase tracking-wider">Nota Fiscal</th>
+                                <th class="py-3 px-6 text-[10px] font-medium text-[#8b949e] uppercase tracking-wider">Fornecedor</th>
+                                <th class="py-3 px-6 text-[10px] font-medium text-[#8b949e] uppercase tracking-wider">Data do Sistema</th>
+                                <th class="py-3 px-6 text-[10px] font-medium text-[#8b949e] uppercase tracking-wider text-right">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="notas-table-body" class="text-sm divide-y divide-[#30363d]">
+                            <tr>
+                                <td colspan="4" class="py-16 text-center text-[#8b949e]">
+                                    <i class="fas fa-inbox text-3xl mb-3 opacity-50 block"></i>
+                                    <p class="text-xs">Nenhum registro encontrado nesta categoria.</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- VIEW: CONFIGURAÇÕES -->
+            <div id="view-config" class="view-section max-w-2xl mx-auto mt-4">
+                <div class="bg-[#010409] border border-[#30363d] rounded-xl p-8">
+                    <div class="flex items-center gap-4 mb-8 border-b border-[#30363d] pb-6">
+                        <div class="w-10 h-10 rounded-lg bg-[#161b22] border border-[#30363d] flex items-center justify-center text-[#c9d1d9]">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-base font-medium text-white">Segurança e Acesso</h2>
+                            <p class="text-xs text-[#8b949e]">Credenciais são criptografadas (Fernet) localmente na sua máquina.</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-5">
+                        <div>
+                            <label class="block text-xs font-medium text-[#c9d1d9] mb-1.5">Usuário (CPF)</label>
+                            <input type="text" id="config-user" class="w-full bg-[#0d1117] border border-[#30363d] rounded-md px-3 py-2 text-sm text-white focus:outline-none focus:border-[#58a6ff] transition-colors" placeholder="Digite seu CPF">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-[#c9d1d9] mb-1.5">Senha do SILOMS</label>
+                            <input type="password" id="config-pass" class="w-full bg-[#0d1117] border border-[#30363d] rounded-md px-3 py-2 text-sm text-white focus:outline-none focus:border-[#58a6ff] transition-colors" placeholder="••••••••">
+                        </div>
+                        
+                        <div class="pt-6 mt-6 border-t border-[#30363d] flex items-center justify-between">
+                            <label class="flex items-center gap-2 cursor-pointer group">
+                                <input type="checkbox" id="config-headless" checked class="w-4 h-4 rounded border-[#30363d] bg-[#0d1117] text-[#58a6ff] focus:ring-0 focus:ring-offset-0">
+                                <span class="text-xs font-medium text-[#8b949e] group-hover:text-[#c9d1d9] transition-colors">Motor Oculto (Headless)</span>
+                            </label>
+
+                            <button onclick="saveConfig()" class="bg-[#21262d] hover:bg-[#30363d] border border-[rgba(240,246,252,0.1)] text-[#c9d1d9] hover:text-white px-4 py-2 rounded-md text-xs font-medium transition-colors">
+                                Salvar Configurações
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script src="renderer.js"></script>
+</body>
+</html>
